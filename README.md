@@ -10,4 +10,4 @@ precompiled global regexes, leaving every other byte untouched. A single
 trigger scan up front arms only the passes that can match (the card pass
 needs at least 16 digits somewhere in the log), so clean logs skip the
 regexes entirely.
-Run: `node main.mjs < sample.txt`
+Run: `node main.ts < sample.txt`

@@ -21,8 +21,17 @@ for (let i = 0; i < text.length; i++) {
   // Every pass is already armed; the rest of the scan cannot change that.
   if (hasUnderscore && hasAt && digitCount === 16) break;
 }
-if (hasUnderscore) text = text.replace(KEY, '[KEY]');
-if (hasAt) text = text.replace(EMAIL, '[EMAIL]');
-// Fewer than 16 digits in the whole log => no card can match, skip the pass.
-if (digitCount === 16) text = text.replace(CARD, '[CARD]');
-process.stdout.write(text);
+// Nothing can match: emit the log untouched without running any regex.
+if (!hasUnderscore && !hasAt && digitCount < 16) {
+  process.stdout.write(text);
+} else {
+  // An underscore alone is common in logs; only run the key regex when a
+  // known key prefix is actually present.
+  if (hasUnderscore && (text.includes('sk_') || text.includes('pk_') || text.includes('mfk_'))) {
+    text = text.replace(KEY, '[KEY]');
+  }
+  if (hasAt) text = text.replace(EMAIL, '[EMAIL]');
+  // Fewer than 16 digits in the whole log => no card can match, skip the pass.
+  if (digitCount === 16) text = text.replace(CARD, '[CARD]');
+  process.stdout.write(text);
+}
